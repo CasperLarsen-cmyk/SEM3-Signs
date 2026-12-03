@@ -6,11 +6,10 @@ from PIL import Image, ImageDraw, ImageFont
 from ultralytics import YOLO
 from torchvision.transforms import v2
 from torchvision.models import mobilenet_v2
+import torchvision.transforms.functional as FT
 import torch.nn.functional as F
 
 import DamageClassification as dc
-
-import torchvision.transforms.functional as FT
 
 resize = v2.Resize(160)
 
@@ -21,7 +20,7 @@ def main():
     Detection = YOLO("./runs/detect/train-25/weights/best.pt")
     DamageClassifier = dc.MakeModel()
     while True:
-        Goodie, frame = Video.read()
+        _, frame = Video.read()
         pill = CvToPIL(frame)
         detections = Detection(pill, verbose = False)
 
@@ -46,9 +45,6 @@ def main():
                 dr.rectangle((0, 0, nh, 20), fill="white")
                 dr.text((0, 0), f"{dc.ReverseLD[topClass.item()]}: {topCertainty.item()}", fill="black", font=fnt)
                 outputimage.paste(rect, (w, i * nh))
-
-        
-        
 
         d = PILToCv(outputimage)
         cv.imshow("HUSS", d)
