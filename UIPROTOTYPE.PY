@@ -32,7 +32,7 @@ def main():
         outputimage.paste(labelledIm, None)
 
         for i in range(len(detections[0])):
-            x1, y1, x2, y2 = detections[0].boxes.xyxy[i].numpy()
+            x1, y1, x2, y2 = detections[0].boxes.xyxy[i].cpu().numpy()
 
             chopped = pill.crop((x1, y1, x2, y2))
             
@@ -68,15 +68,17 @@ def labelImage(Image, labels):
     drawer = ImageDraw.Draw(copy, "RGBA")
 
     for i in range(len(labels.boxes.cls)):
-        boxClass = int(labels.boxes.cls[i])
         x1, y1, x2, y2 = labels.boxes.xyxy[i]
+        boxClass = int(labels.boxes.cls[i])
+        conf = labels.boxes.conf[i]
 
         color = colors[boxClass % len(colors)]
 
+        text = f"{labels.names[0]}: {conf:.2f}"
         textPos = (x1, y1 + (y2 - y1))
-        textBox = drawer.textbbox(textPos, labels.names[0])
+        textBox = drawer.textbbox(textPos, text)
         drawer.rectangle(textBox, fill="white")
-        drawer.text(textPos, labels.names[0], fill="black")
+        drawer.text(textPos, text, fill="black")
         drawer.rectangle((x1, y1, x2, y2), fill=tuple(color+[50]), outline=tuple(color+[255]), width=1)
     return copy
 
