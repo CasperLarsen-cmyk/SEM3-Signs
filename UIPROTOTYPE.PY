@@ -23,8 +23,8 @@ def main():
         _, frame = Video.read()
         pill = CvToPIL(frame)
         detections = Detection(pill, verbose = False)
-
         labelledIm = labelImage(pill, detections[0])
+        
         w, h = labelledIm.size
         nw, nh = int(w + h / 3), int(h / 3)
         outputimage = Image.new("RGB", (nw, h))
@@ -38,7 +38,6 @@ def main():
             res = DamageClassifier(dc.PreProcess(chopped).unsqueeze(0)).squeeze()[:6]
             res = F.softmax(res, 0)
             topCertainty, topClass = res.topk(1)
-            #print(res)
             if i < 3:
                 rect = resize(chopped)
                 dr = ImageDraw.Draw(rect, "RGB")
