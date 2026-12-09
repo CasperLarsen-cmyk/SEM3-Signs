@@ -85,7 +85,4 @@ def PILToCv(image):
     Tmp = np.array(image)
     return cv.cvtColor(Tmp, cv.COLOR_BGR2RGB)
 
-def TensorToPIL(image):
-    return FT.to_pil_image(image[:3])
-
 main()
