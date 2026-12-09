@@ -15,7 +15,7 @@ resize = v2.Resize(160)
 
 def main():
     font_path = "dejavusans.ttf"
-    fnt = ImageFont.truetype(font_path, size=20)
+    fnt = ImageFont.truetype(font_path, size=18)
     Video = cv.VideoCapture(0)
     Detection = YOLO("./runs/detect/train-25/weights/best.pt")
     DamageClassifier = dc.MakeModel()
@@ -42,7 +42,7 @@ def main():
                 rect = resize(chopped)
                 dr = ImageDraw.Draw(rect, "RGB")
                 dr.rectangle((0, 0, nh, 20), fill="white")
-                dr.text((0, 0), f"{dc.ReverseLD[topClass.item()]}: {topCertainty.item()}", fill="black", font=fnt)
+                dr.text((0, 0), f"{dc.ReverseLD[topClass.item()] + ":":>10} {topCertainty.item():.2f}", fill="black", font=fnt)
                 outputimage.paste(rect, (w, i * nh))
 
         d = PILToCv(outputimage)
@@ -69,7 +69,7 @@ def labelImage(Image, labels):
 
         color = colors[boxClass % len(colors)]
 
-        text = f"{labels.names[0]}: {conf:.2f}"
+        text = f"{labels.names[boxClass]}: {conf:.2f}"
         textPos = (x1, y1 + (y2 - y1))
         textBox = drawer.textbbox(textPos, text)
         drawer.rectangle(textBox, fill="white")
